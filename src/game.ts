@@ -106,7 +106,7 @@ class Track {
       uv.push(0, t * 90, 1, t * 90);
       if (i < segments) {
         const a = i * 2;
-        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+        indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
       }
     }
     const geometry = new THREE.BufferGeometry();
@@ -395,7 +395,7 @@ class PlayerCar {
       .setRotation(rotation).setGravityScale(0).setLinearDamping(0.04).setAngularDamping(0.8)
       .enabledRotations(false, true, false));
     physics.createCollider(RAPIER.ColliderDesc.cuboid(1.05, 0.48, 2.3)
-      .setFriction(0.7).setRestitution(0.08), this.body);
+      .setFriction(0.7).setRestitution(0.08).setMass(stats.mass), this.body);
     const visual = buildVehicleModel(stats);
     this.model = visual.group;
     this.wheels = visual.wheels;
