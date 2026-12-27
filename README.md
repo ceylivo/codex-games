@@ -1,70 +1,90 @@
-# NIGHTLINE
+# NYXVELO — Night Circuit Racing
 
-A browser-native 3D night racing game built with Vite, TypeScript, Three.js and Rapier 3D. Designed as a static application for Cloudflare Pages Free.
+**OWN THE NIGHT. RULE THE LINE.**  
+**BUILT FOR THE THRILL.**  
+*A Ceylivo Games production.*
 
-## Current gameplay
+NYXVELO (pronounced **NIKS-veh-loh**) is an independent premium 3D night-circuit racing experience. NYX represents the night; VELO represents velocity, movement and speed.
 
-- Cinematic 3D night circuit with procedural road, barriers, city buildings, lighting and skyline.
-- Custom original sports, muscle and hypercar-style vehicles.
-- Rapier 3D vehicle rigid body and track-side collision colliders.
-- Three modes: Quick Race (AI opponents and three laps), Time Trial and Free Drive.
+## Game experience
+
+- Three.js nighttime city circuit with procedurally generated asphalt, curbs, road barriers, illuminated buildings, skyline, fog and lighting.
+- Three original vehicle classes — sports, muscle and hyper — with distinct speed, acceleration, steering and grip characteristics.
+- Rapier 3D rigid-body vehicle simulation and track-side collision barriers.
+- Quick Race with four AI rivals, checkpoints, lap progression, standings and race results.
+- Time Trial with lap timing and personal-best persistence.
+- Free Drive for open-circuit exploration.
 - Keyboard, touch and standard browser gamepad input.
-- Third-person chase, close chase and elevated camera views.
-- Speed, RPM, gear, lap, timer, race-position, countdown and nitro HUD.
-- Local Web Audio engine tone, menu sound effects, vehicle garage and customization by vehicle choice.
-- Quality, shadows, reduced-motion and volume settings.
-- LocalStorage records, race credits and personal best lap data.
+- Three camera views, speed/RPM/gear/lap/position/timer/nitro HUD and countdown.
+- Garage, vehicle selection, settings, driver statistics, pause and results.
+- Local Web Audio engine tone and interface effects.
+- Validated LocalStorage player profile and offline cache after first load.
+- Installable PWA metadata and static Cloudflare Pages deployment.
 
-Vehicle bodies and the urban track are original procedural geometry. No commercial game assets or remote asset APIs are required.
+## Brand identity
+
+The NYXVELO identity includes primary, secondary, stacked, symbol, monochrome, white and black SVG logos; app/favicons; background artwork; social sharing artwork; central CSS tokens and documented usage rules.
+
+Official descriptor: **NIGHT CIRCUIT RACING**  
+Primary tagline: **OWN THE NIGHT. RULE THE LINE.**  
+Secondary tagline: **BUILT FOR THE THRILL.**  
+Production credit: **A CEYLIVO GAMES PRODUCTION**
+
+See docs/BRAND_GUIDELINES.md.
+
+## Screenshots
+
+Screenshots will be added after the branded build is captured in desktop and mobile browsers.
 
 ## Development
 
-- Node.js 20.19+ (or 22.12+)
-- `npm install`
-- `npm run dev`
+Requirements: Node.js 20.19+ (or 22.12+).
 
-## Quality checks
+- Install: npm install
+- Start dev server: npm run dev
+- Type-check: npm run typecheck
+- Production build: npm run build
+- Preview build: npm run preview
 
-- `npm run typecheck`
-- `npm run build`
-- `npm run preview`
-
-The production build is emitted to `dist/`.
-
-## Cloudflare Pages
-
-Connect the repository to a Cloudflare Pages project and use:
-
-- Framework preset: **Vite**
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Node.js version: `22`
-
-No Workers, Pages Functions, server, database, external API or paid service is required.
+Production output is dist/.
 
 ## Controls
 
 | Action | Keyboard | Touch |
-| --- | --- | --- |
+|---|---|---|
 | Accelerate | W / Arrow Up | GO |
 | Brake / reverse | S / Arrow Down | BRAKE |
 | Steer | A / D or Arrow keys | Left / Right |
 | Handbrake | Space | HB |
 | Nitro | Shift | N₂O |
-| Change camera | C | CAM button |
-| Pause / resume | Escape | Pause button |
+| Change camera | C | CAM |
+| Pause / resume | Escape | Pause |
 
-A standard gamepad is supported where the browser exposes the Gamepad API.
+A standard gamepad is supported where the browser provides the Gamepad API.
+
+## Cloudflare Pages
+
+Connect the GitHub repository and configure:
+
+- Framework preset: **Vite**
+- Production branch: **main**
+- Build command: npm run build
+- Build output directory: dist
+- Node.js version: 22
+
+No backend, database, Worker runtime, paid APIs or external asset service is required. The service worker version changes with the branded asset shell so previously cached NIGHTLINE shell assets are invalidated.
 
 ## Architecture
 
-- `src/game.ts`: Three.js renderer, procedural circuit and city, Rapier world, vehicle simulation, AI opponents, chase camera and race state.
-- `src/input.ts`: keyboard, pointer/touch and gamepad input.
-- `src/ui.ts`: menus, garage, settings, statistics, HUD and results.
-- `src/storage.ts`: validated versioned LocalStorage profile.
-- `src/audio.ts`: Web Audio engine and effects.
-- `src/main.ts`: WebGL capability check and application bootstrap.
+- src/game.ts: Three.js renderer, circuit/city construction, Rapier world, vehicle simulation, AI, chase camera and race state.
+- src/input.ts: keyboard, pointer/touch and gamepad input.
+- src/ui.ts: menus, garage, settings, statistics, HUD and results.
+- src/brand.css: central identity tokens, typography and branded interface layer.
+- src/storage.ts: validated versioned LocalStorage profile. The existing save key and data schema are preserved.
+- src/audio.ts: Web Audio engine and effects.
+- src/main.ts: WebGL check, application bootstrap and service-worker registration.
+- public/brand/: vector logos, icons, background artwork and social image.
 
-## Asset licensing
+## Asset and dependency licensing
 
-All project-authored geometry, interface styling and audio fallback code are original. Third-party runtime dependencies retain their respective licenses; see package metadata. No third-party vehicle, brand, music or track assets are included.
+Brand marks, interface styling and procedural vehicle/environment geometry are project-authored. Third-party runtime dependencies retain their respective licenses; see package metadata. No third-party vehicle, brand, music or track assets are bundled. System fonts are used without remote font requests.

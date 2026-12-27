@@ -47,17 +47,17 @@ export class GameUI {
     this.root.innerHTML = `
       <div class="vignette"></div>
       <header class="topbar">
-        <button class="wordmark" data-action="home" aria-label="NIGHTLINE home"><span class="brand-mark">N</span><span>NIGHTLINE<span class="brand-period">.</span></span></button>
-        <div class="topbar-right"><span class="topbar-status"><i></i> CITY CIRCUIT / 01</span><span class="topbar-divider"></span><span class="topbar-credit" id="top-credits">0 CR</span><button class="icon-button" data-action="fullscreen" aria-label="Toggle fullscreen">⛶</button><button class="icon-button" data-action="settings" aria-label="Settings">⌘</button></div>
+        <button class="wordmark" data-action="home" aria-label="NYXVELO home"><img class="wordmark-logo" src="/brand/logo/nyxvelo-secondary.svg" alt="NYXVELO — Night Circuit Racing" /></button>
+        <div class="topbar-right"><span class="topbar-status"><i></i> NIGHT CIRCUIT / 01</span><span class="topbar-divider"></span><span class="topbar-credit" id="top-credits">0 CR</span><button class="icon-button" data-action="fullscreen" aria-label="Toggle fullscreen">⛶</button><button class="icon-button" data-action="settings" aria-label="Settings">⌘</button></div>
       </header>
       <main class="screens">
         <section class="screen menu-screen" data-screen="menu">
           <div class="menu-copy">
-            <div class="eyebrow"><span class="eyebrow-line"></span> AFTER DARK, WE DRIVE</div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> NIGHT CIRCUIT RACING / 01</div>
             <h1>OWN THE<br/><em>NIGHT.</em></h1>
-            <p class="hero-copy">The city is yours. The road is waiting.<br/>No limits after the lights go out.</p>
+            <p class="hero-copy">OWN THE NIGHT. RULE THE LINE.<br/>Precision-built for the hours after dark.</p>
             <button class="primary-cta" data-action="modes"><span>ENTER THE GRID</span><b>↗</b></button>
-            <div class="menu-meta"><span>01 / 03</span><span class="meta-rule"></span><span>NEON DISTRICT</span></div>
+            <div class="menu-meta"><span>BUILT FOR THE THRILL</span><span class="meta-rule"></span><span>NYXVELO / CIRCUIT 01</span></div>
           </div>
           <nav class="side-nav">
             <button class="nav-item active" data-action="modes"><span>01</span> PLAY <b>↗</b></button>
@@ -66,7 +66,7 @@ export class GameUI {
             <button class="nav-item" data-action="settings"><span>04</span> SETTINGS <b>↗</b></button>
             <button class="nav-item" data-action="credits"><span>05</span> CREDITS <b>↗</b></button>
           </nav>
-          <div class="menu-bottom"><span>INDEPENDENT NIGHT RACING EXPERIENCE</span><span>BUILD 01.26 <i>◆</i></span></div>
+          <div class="menu-bottom"><span>A CEYLIVO GAMES PRODUCTION</span><span>BUILD 01.26 <i>◆</i></span></div>
           <div class="vertical-label">THE CITY NEVER SLEEPS</div>
         </section>
 
@@ -77,7 +77,7 @@ export class GameUI {
             <button class="mode-card" data-action="select-mode" data-mode="time"><span class="mode-index">02 / SOLO</span><span class="mode-art mode-art-time"><i>◷</i></span><strong>TIME TRIAL</strong><small>1 LAP · CHASE YOUR RECORD</small><span class="mode-arrow">↗</span></button>
             <button class="mode-card" data-action="select-mode" data-mode="free"><span class="mode-index">03 / EXPLORE</span><span class="mode-art mode-art-free"><i>⌁</i></span><strong>FREE DRIVE</strong><small>NO CLOCK · NO RULES · JUST DRIVE</small><span class="mode-arrow">↗</span></button>
           </div>
-          <div class="panel-foot"><span>ONE CIRCUIT / NEON DISTRICT</span><span>SELECT A MODE TO CONTINUE</span></div>
+          <div class="panel-foot"><span>NYXVELO / NIGHT CIRCUIT RACING</span><span>SELECT A MODE TO CONTINUE</span></div>
         </section>
 
         <section class="screen panel-screen" data-screen="garage">
@@ -108,8 +108,8 @@ export class GameUI {
 
         <section class="screen panel-screen" data-screen="credits">
           <div class="panel-head"><div><div class="eyebrow">THE PEOPLE AND THE MACHINE</div><h2>GAME <em>CREDITS</em></h2></div><button class="back-button" data-action="home">← BACK</button></div>
-          <div class="credits-copy"><div class="credit-lockup">N<span>.</span></div><h3>NIGHTLINE</h3><p>An independent browser racing experiment, built for the hours after dark.</p><div class="credit-columns"><div><small>ENGINE</small><b>THREE.JS / WEBGL</b></div><div><small>PHYSICS</small><b>RAPIER 3D</b></div><div><small>ARCHITECTURE</small><b>VITE / TYPESCRIPT</b></div><div><small>DESIGN & BUILD</small><b>CEYLIVO STUDIO</b></div></div><span class="credits-note">ORIGINAL PROCEDURAL VEHICLES & ENVIRONMENT / NO COMMERCIAL GAME ASSETS</span></div>
-          <div class="panel-foot"><span>MADE FOR THE OPEN WEB</span><span>© NIGHTLINE</span></div>
+          <div class="credits-copy"><img class="credits-logo" src="/brand/logo/nyxvelo-stacked.svg" alt="NYXVELO — Night Circuit Racing" /><h3>A CEYLIVO GAMES PRODUCTION</h3><p>NYXVELO is an independent premium 3D racing experience. NYX is the night. VELO is velocity. One circuit. One racing line. Your mark.</p><div class="credit-columns"><div><small>ENGINE</small><b>THREE.JS / WEBGL</b></div><div><small>PHYSICS</small><b>RAPIER 3D</b></div><div><small>ARCHITECTURE</small><b>VITE / TYPESCRIPT</b></div><div><small>DESIGN & BUILD</small><b>CEYLIVO STUDIO</b></div></div><span class="credits-note">ORIGINAL PROCEDURAL VEHICLES & ENVIRONMENT / NO COMMERCIAL GAME ASSETS</span></div>
+          <div class="panel-foot"><span>MADE FOR THE OPEN WEB</span><span>NYXVELO / OWN THE NIGHT. RULE THE LINE.</span></div>
         </section>
 
         <section class="screen pause-screen" data-screen="pause">
@@ -117,12 +117,12 @@ export class GameUI {
         </section>
 
         <section class="screen result-screen" data-screen="results">
-          <div class="result-card"><div class="eyebrow">RUN COMPLETE / NEON DISTRICT</div><h2>NIGHT <em>OWNED.</em></h2><div class="result-position" id="result-position">01<span>ST</span></div><div class="result-stats"><div><small>RACE TIME</small><b id="result-time">00:00.000</b></div><div><small>BEST LAP</small><b id="result-lap">00:00.000</b></div><div><small>CREDITS EARNED</small><b id="result-reward">+000 CR</b></div></div><button class="primary-cta" data-action="again"><span>RACE AGAIN</span><b>↗</b></button><button class="text-action" data-action="home">BACK TO GARAGE</button></div>
+          <div class="result-card"><div class="eyebrow">NYXVELO / RACE COMPLETE</div><h2>LINE <em>OWNED.</em></h2><div class="result-position" id="result-position">01<span>ST</span></div><div class="result-stats"><div><small>RACE TIME</small><b id="result-time">00:00.000</b></div><div><small>BEST LAP</small><b id="result-lap">00:00.000</b></div><div><small>CREDITS EARNED</small><b id="result-reward">+000 CR</b></div></div><button class="primary-cta" data-action="again"><span>RACE AGAIN</span><b>↗</b></button><button class="text-action" data-action="home">BACK TO GARAGE</button></div>
         </section>
       </main>
 
       <section class="hud" id="hud" aria-live="polite">
-        <div class="hud-top-left"><div class="race-chip"><i></i><span id="hud-mode">QUICK RACE</span></div><div class="hud-lap"><span id="hud-lap">LAP 01 / 03</span><div class="progress-track"><i id="hud-progress"></i></div></div></div>
+        <div class="hud-top-left"><div class="hud-brand"><img src="/brand/logo/nyxvelo-symbol.svg" alt="NYXVELO" /><span>NYXVELO <small>NIGHT CIRCUIT</small></span></div><div class="race-chip"><i></i><span id="hud-mode">QUICK RACE</span></div><div class="hud-lap"><span id="hud-lap">LAP 01 / 03</span><div class="progress-track"><i id="hud-progress"></i></div></div></div>
         <div class="hud-top-right"><div class="position-block"><strong id="hud-position">01</strong><span>POSITION</span></div><div class="hud-timer"><span>TIME</span><b id="hud-timer">00:00.000</b></div></div>
         <div class="speed-block"><div class="speed-value"><strong id="hud-speed">000</strong><span>KM/H</span></div><div class="speed-bottom"><div><small>GEAR</small><b id="hud-gear">N</b></div><div class="rpm-wrap"><div class="rpm-label"><small>RPM</small><b id="hud-rpm">0000</b></div><div class="rpm-track"><i id="hud-rpm-fill"></i></div></div></div><div class="nitro-wrap"><span>NITRO</span><div><i id="hud-nitro"></i></div></div></div>
         <button class="hud-pause" data-action="pause" aria-label="Pause">Ⅱ</button>
@@ -133,7 +133,7 @@ export class GameUI {
           <div class="touch-drive"><button data-control="brake">BRAKE</button><button data-control="handbrake">HB</button><button data-control="nitro">N₂O</button><button class="accelerate" data-control="accelerate">GO</button></div>
         </div>
       </section>
-      <div class="loading-screen" id="loading"><div class="loading-mark">N<span>.</span></div><div class="loading-label">BUILDING THE NIGHT</div><div class="loading-bar"><i></i></div><small>INITIALISING CITY CIRCUIT</small></div>
+      <div class="loading-screen" id="loading"><img class="loading-logo" src="/brand/logo/nyxvelo-stacked.svg" alt="NYXVELO" /><div class="loading-label">NIGHT CIRCUIT RACING</div><div class="loading-tagline">OWN THE NIGHT. RULE THE LINE.</div><div class="loading-bar"><i></i></div><small>A CEYLIVO GAMES PRODUCTION</small></div>
       <div class="toast" id="toast" role="status"></div>
     `;
     this.hud = this.root.querySelector("#hud") as HTMLElement;

@@ -5,13 +5,14 @@ import { InputManager } from "./input";
 import { SaveManager } from "./storage";
 import { GameUI } from "./ui";
 import "./style.css";
+import "./brand.css";
 
 const root = document.querySelector<HTMLElement>("#ui-root");
 const canvas = document.querySelector<HTMLCanvasElement>("#world");
 const loading = document.querySelector<HTMLElement>("#loading");
 
 function showFatal(message: string): void {
-  if (loading) loading.innerHTML = `<div class="loading-mark">N<span>.</span></div><h2>CAN'T ENTER THE GRID</h2><p>${message}</p><button class="primary-cta" onclick="location.reload()"><span>TRY AGAIN</span><b>↻</b></button>`;
+  if (loading) loading.innerHTML = `<img class="loading-logo" src="/brand/logo/nyxvelo-stacked.svg" alt="NYXVELO" /><h2>CAN'T ENTER THE GRID</h2><p>${message}</p><button class="primary-cta" onclick="location.reload()"><span>TRY AGAIN</span><b>↻</b></button>`;
 }
 
 async function boot(): Promise<void> {
@@ -80,7 +81,7 @@ async function boot(): Promise<void> {
       };
       navigator.serviceWorker.addEventListener("controllerchange", reloadWhenControlled);
       void navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(reloadWhenControlled).catch((error: unknown) => {
-        console.warn("NIGHTLINE offline cache could not be registered", error);
+        console.warn("NYXVELO offline cache could not be registered", error);
       });
     }
     window.addEventListener("beforeunload", () => {
@@ -90,7 +91,7 @@ async function boot(): Promise<void> {
       physics.free();
     });
   } catch (error) {
-    console.error("NIGHTLINE boot failed", error);
+    console.error("NYXVELO boot failed", error);
     showFatal("The 3D engine could not initialise. Update your browser and refresh the page.");
   }
 }
