@@ -49,6 +49,7 @@ class Track {
   readonly curve: THREE.CatmullRomCurve3;
   readonly length: number;
   private readonly samplePoints: THREE.Vector3[] = [];
+  private readonly sampleTangents: THREE.Vector3[] = [];
 
   constructor(private readonly scene: THREE.Scene, private readonly physics: RAPIER.World) {
     const control = [
@@ -60,7 +61,10 @@ class Track {
     this.buildRoad();
     this.buildBarriers();
     this.buildCity();
-    for (let i = 0; i < 500; i++) this.samplePoints.push(this.curve.getPointAt(i / 500));
+    for (let i = 0; i < 500; i++) {
+      this.samplePoints.push(this.curve.getPointAt(i / 500));
+      this.sampleTangents.push(this.curve.getTangentAt(i / 500).normalize());
+    }
   }
 
   point(t: number): THREE.Vector3 { return this.curve.getPointAt(wrap(t)); }
@@ -78,7 +82,7 @@ class Track {
       if (sq < best) {
         best = sq;
         progress = i / this.samplePoints.length;
-        const tangent = this.tangent(progress);
+        const tangent = this.sampleTangents[i]!;
         signed = tangent.x * dz - tangent.z * dx;
       }
     }
@@ -127,6 +131,12 @@ class Track {
 
     const curbMaterial = new THREE.MeshStandardMaterial({ color: 0xd4d7d6, roughness: 0.8 });
     const curbRed = new THREE.MeshStandardMaterial({ color: 0x983b42, roughness: 0.75 });
+    const curbGeometry = new THREE.BoxGeometry(2.6, 0.16, 0.9);
+    const whiteCurbs = new THREE.InstancedMesh(curbGeometry, curbMaterial, 560);
+    const redCurbs = new THREE.InstancedMesh(curbGeometry, curbRed, 560);
+    const curbDummy = new THREE.Object3D();
+    let whiteIndex = 0;
+    let redIndex = 0;
     for (let i = 0; i < 280; i++) {
       const t = i / 280;
       const point = this.point(t);
@@ -134,13 +144,19 @@ class Track {
       const angle = Math.atan2(-tangent.x, -tangent.z);
       const normal = new THREE.Vector3(-tangent.z, 0, tangent.x);
       for (const side of [-1, 1]) {
-        const curb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.9), i % 4 < 2 ? curbRed : curbMaterial);
-        curb.position.copy(point).addScaledVector(normal, side * (half - 0.42));
-        curb.position.y = 0.11;
-        curb.rotation.y = angle;
-        this.scene.add(curb);
+        curbDummy.position.copy(point).addScaledVector(normal, side * (half - 0.42));
+        curbDummy.position.y = 0.11;
+        curbDummy.rotation.set(0, angle, 0);
+        curbDummy.updateMatrix();
+        if (i % 4 < 2) redCurbs.setMatrixAt(redIndex++, curbDummy.matrix);
+        else whiteCurbs.setMatrixAt(whiteIndex++, curbDummy.matrix);
       }
     }
+    whiteCurbs.count = whiteIndex;
+    redCurbs.count = redIndex;
+    whiteCurbs.instanceMatrix.needsUpdate = true;
+    redCurbs.instanceMatrix.needsUpdate = true;
+    this.scene.add(whiteCurbs, redCurbs);
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshStandardMaterial({ color: 0x080f16, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
@@ -170,7 +186,8 @@ class Track {
         lamp.position.set(-side * 0.65, 4, 0);
         const glow = new THREE.PointLight(0x81b8dc, 30, 35, 2);
         glow.position.copy(lamp.position);
-        group.add(pole, lamp, glow);
+        group.add(pole, lamp);
+        if (i % 4 === 0) group.add(glow);
         roadLights.add(group);
       }
     }
@@ -462,6 +479,7 @@ interface Opponent {
   progress: number;
   pace: number;
   lane: number;
+  lap: number;
   wheels: THREE.Mesh[];
 }
 
@@ -604,7 +622,7 @@ export class NightlineGame {
       model.group.position.set(point.x, 0, point.z);
       model.group.rotation.y = Math.atan2(-tangent.x, -tangent.z);
       this.scene.add(model.group);
-      this.opponents.push({ mesh: model.group, progress, pace: 35 + i * 1.9, lane: (i % 2 ? 1 : -1) * (2.6 + Math.floor(i / 2) * 2.6), wheels: model.wheels });
+      this.opponents.push({ mesh: model.group, progress, pace: 35 + i * 1.9, lane: (i % 2 ? 1 : -1) * (2.6 + Math.floor(i / 2) * 2.6), lap: 1, wheels: model.wheels });
     }
   }
 
@@ -618,6 +636,13 @@ export class NightlineGame {
   setPreviewVehicle(vehicleId: VehicleId): void {
     if (this.player) return;
     this.scene.remove(this.preview);
+    this.preview.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.geometry.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => material.dispose());
+      }
+    });
     const next = buildVehicleModel(VEHICLES.find((v) => v.id === vehicleId) ?? VEHICLES[0]!);
     this.preview = next.group;
     this.previewWheels = next.wheels;
@@ -698,7 +723,9 @@ export class NightlineGame {
 
   private updateOpponents(dt: number): void {
     for (const opponent of this.opponents) {
+      const previous = opponent.progress;
       opponent.progress = wrap(opponent.progress + (opponent.pace / this.track.length) * dt);
+      if (previous > 0.9 && opponent.progress < 0.1) opponent.lap++;
       const point = this.track.point(opponent.progress);
       const tangent = this.track.tangent(opponent.progress);
       const normal = new THREE.Vector3(-tangent.z, 0, tangent.x);
@@ -730,7 +757,7 @@ export class NightlineGame {
   private getPosition(playerProgress: number): number {
     if (this.mode !== "quick") return 1;
     const playerScore = (this.lap - 1) + playerProgress;
-    return 1 + this.opponents.filter((opponent) => opponent.progress > playerProgress && playerScore <= opponent.progress + 0.01).length;
+    return 1 + this.opponents.filter((opponent) => (opponent.lap - 1 + opponent.progress) > playerScore).length;
   }
 
   private updateCamera(dt: number): void {

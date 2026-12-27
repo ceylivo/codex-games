@@ -12,6 +12,7 @@ export interface UIActions {
   setting: (quality: PlayerSave["settings"]["quality"], shadows: boolean) => void;
   volume: (volume: number) => void;
   vehicleSelected: (vehicle: VehicleId) => void;
+  fullscreen: () => void;
   soundUnlock: () => void;
 }
 
@@ -47,7 +48,7 @@ export class GameUI {
       <div class="vignette"></div>
       <header class="topbar">
         <button class="wordmark" data-action="home" aria-label="NIGHTLINE home"><span class="brand-mark">N</span><span>NIGHTLINE<span class="brand-period">.</span></span></button>
-        <div class="topbar-right"><span class="topbar-status"><i></i> CITY CIRCUIT / 01</span><span class="topbar-divider"></span><span class="topbar-credit" id="top-credits">0 CR</span><button class="icon-button" data-action="settings" aria-label="Settings">⌘</button></div>
+        <div class="topbar-right"><span class="topbar-status"><i></i> CITY CIRCUIT / 01</span><span class="topbar-divider"></span><span class="topbar-credit" id="top-credits">0 CR</span><button class="icon-button" data-action="fullscreen" aria-label="Toggle fullscreen">⛶</button><button class="icon-button" data-action="settings" aria-label="Settings">⌘</button></div>
       </header>
       <main class="screens">
         <section class="screen menu-screen" data-screen="menu">
@@ -153,6 +154,7 @@ export class GameUI {
         case "modes": this.show("modes"); break;
         case "garage": this.show("garage"); break;
         case "settings": this.show("settings"); break;
+        case "fullscreen": this.actions.fullscreen(); break;
         case "stats": this.renderStats(); this.show("stats"); break;
         case "credits": this.show("credits"); break;
         case "pause": this.actions.pause(); this.show("pause"); break;
@@ -243,6 +245,11 @@ export class GameUI {
       countdown.classList.toggle("active", snapshot.countdown > 0);
     }
     this.root.querySelector<HTMLElement>(".hud-camera b")!.textContent = "01";
+  }
+
+  updateCamera(mode: number): void {
+    const label = this.root.querySelector<HTMLElement>(".hud-camera b");
+    if (label) label.textContent = String(mode + 1).padStart(2, "0");
   }
 
   finish(result: { position: number; time: number; reward: number; bestLap: number }): void {

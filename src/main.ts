@@ -42,6 +42,10 @@ async function boot(): Promise<void> {
       setting: (quality, shadows) => game.setQuality(quality, shadows),
       volume: (volume) => audio.setVolume(volume),
       vehicleSelected: (vehicle) => game.setPreviewVehicle(vehicle),
+      fullscreen: () => {
+        if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => undefined);
+        else void document.exitFullscreen();
+      },
       soundUnlock: () => audio.unlock(save.value.settings.masterVolume)
     });
     game.callbacks({
@@ -53,7 +57,8 @@ async function boot(): Promise<void> {
         audio.blip(740, 0.25);
         ui.finish(result);
       },
-      onReady: () => audio.blip(620, 0.12)
+      onReady: () => audio.blip(620, 0.12),
+      onCamera: (mode) => ui.updateCamera(mode)
     });
     if (save.value.settings.masterVolume === 0) audio.setVolume(0);
     const hideLoading = () => {
