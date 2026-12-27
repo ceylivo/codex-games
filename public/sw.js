@@ -1,5 +1,18 @@
-const CACHE_NAME = "nightline-static-v1";
-const CORE_ASSETS = ["/", "/favicon.svg", "/manifest.webmanifest"];
+const CACHE_NAME = "nyxvelo-static-v2";
+const CORE_ASSETS = [
+  "/",
+  "/manifest.webmanifest",
+  "/brand/icons/favicon.svg",
+  "/brand/icons/app-icon.svg",
+  "/brand/logo/nyxvelo-primary.svg",
+  "/brand/logo/nyxvelo-secondary.svg",
+  "/brand/logo/nyxvelo-monochrome.svg",
+  "/brand/logo/nyxvelo-white.svg",
+  "/brand/logo/nyxvelo-black.svg",
+  "/brand/logo/nyxvelo-symbol.svg",
+  "/brand/logo/nyxvelo-stacked.svg",
+  "/brand/backgrounds/brand-background.svg"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -12,7 +25,9 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("nightline-static-") && key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) =>
+        (key.startsWith("nightline-static-") || key.startsWith("nyxvelo-static-")) && key !== CACHE_NAME
+      ).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -32,7 +47,13 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match("/")) || new Response("NIGHTLINE is offline. Open the game once while connected to cache its assets.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }))
+        .catch(async () =>
+          (await caches.match(request)) ||
+          (await caches.match("/")) ||
+          new Response("NYXVELO is offline. Reconnect once to load any game files not cached yet.", {
+            status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+          })
+        )
     );
     return;
   }

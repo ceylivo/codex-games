@@ -1,7 +1,7 @@
 {
-  "name": "nightline",
+  "name": "nyxvelo",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,5 +17,6 @@
     "@types/three": "^0.180.0",
     "typescript": "^5.9.2",
     "vite": "^7.1.5"
-  }
+  },
+  "description": "NYXVELO — premium 3D night circuit racing"
 }

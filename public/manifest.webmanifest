@@ -1,16 +1,20 @@
 {
-  "name": "NIGHTLINE — Own the Night",
-  "short_name": "NIGHTLINE",
-  "description": "An independent 3D night racing experience.",
+  "name": "NYXVELO — Night Circuit Racing",
+  "short_name": "NYXVELO",
+  "description": "Own the night. Rule the line. A premium independent 3D racing experience.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#050a12",
-  "theme_color": "#050a12",
+  "background_color": "#090D14",
+  "theme_color": "#090D14",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/brand/icons/app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

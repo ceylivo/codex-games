@@ -1,10 +1,11 @@
-name: NIGHTLINE Build
+name: NYXVELO Build
 
 on:
   push:
     branches:
       - main
       - feat/nightline-3d-racing-game
+      - feat/nyxvelo-brand-identity
   pull_request:
     branches:
       - main

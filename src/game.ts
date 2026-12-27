@@ -31,9 +31,9 @@ export interface VehicleStats {
 }
 
 export const VEHICLES: VehicleStats[] = [
-  { id: "spectre", name: "SPECTRE R", className: "SPORT", topSpeed: 66, acceleration: 24, handling: 1.9, grip: 0.91, mass: 1380, color: 0x9db7bd },
-  { id: "vandal", name: "VANDAL GT", className: "MUSCLE", topSpeed: 61, acceleration: 28, handling: 1.45, grip: 0.83, mass: 1650, color: 0xd14b36 },
-  { id: "aether", name: "AETHER X", className: "HYPER", topSpeed: 76, acceleration: 27, handling: 1.72, grip: 0.89, mass: 1290, color: 0x9ebd58 }
+  { id: "spectre", name: "SPECTRE R", className: "SPORT", topSpeed: 66, acceleration: 24, handling: 1.9, grip: 0.91, mass: 1380, color: 0xbbc6d2 },
+  { id: "vandal", name: "VANDAL GT", className: "MUSCLE", topSpeed: 61, acceleration: 28, handling: 1.45, grip: 0.83, mass: 1650, color: 0xff7048 },
+  { id: "aether", name: "AETHER X", className: "HYPER", topSpeed: 76, acceleration: 27, handling: 1.72, grip: 0.89, mass: 1290, color: 0x55d9e8 }
 ];
 
 const ROAD_WIDTH = 24;
@@ -168,7 +168,7 @@ class Track {
     const poleGeometry = new THREE.CylinderGeometry(0.12, 0.18, 10, 8);
     const poleMaterial = makeMaterial(0x25323a, 0.8, 0.6);
     const lightGeometry = new THREE.BoxGeometry(1.8, 0.16, 0.42);
-    const lightMaterial = new THREE.MeshStandardMaterial({ color: 0xb6c9d2, emissive: 0x8ab8d0, emissiveIntensity: 1.6 });
+    const lightMaterial = new THREE.MeshStandardMaterial({ color: 0xb6c9d2, emissive: 0x55d9e8, emissiveIntensity: 1.6 });
     for (let i = 0; i < 40; i++) {
       const t = i / 40;
       const point = this.point(t);
@@ -184,7 +184,7 @@ class Track {
         pole.position.y = -1;
         const lamp = new THREE.Mesh(lightGeometry, lightMaterial);
         lamp.position.set(-side * 0.65, 4, 0);
-        const glow = new THREE.PointLight(0x81b8dc, 30, 35, 2);
+        const glow = new THREE.PointLight(0x55d9e8, 30, 35, 2);
         glow.position.copy(lamp.position);
         group.add(pole, lamp);
         if (i % 4 === 0) group.add(glow);
@@ -531,8 +531,8 @@ export class NightlineGame {
     this.renderer.toneMappingExposure = 1.12;
     this.renderer.shadowMap.enabled = quality === "high";
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.scene.background = new THREE.Color(0x050a12);
-    this.scene.fog = new THREE.FogExp2(0x07111e, 0.00145);
+    this.scene.background = new THREE.Color(0x090d14);
+    this.scene.fog = new THREE.FogExp2(0x111823, 0.00145);
     this.ambient = new THREE.HemisphereLight(0x8caabd, 0x111824, 1.55);
     this.scene.add(this.ambient);
     const moon = new THREE.DirectionalLight(0x8cb9d5, 2.3);
@@ -540,7 +540,7 @@ export class NightlineGame {
     moon.castShadow = quality === "high";
     moon.shadow.mapSize.set(1024, 1024);
     this.scene.add(moon);
-    const fill = new THREE.PointLight(0x194b75, 140, 310, 2);
+    const fill = new THREE.PointLight(0x143845, 140, 310, 2);
     fill.position.set(20, 45, -10);
     this.scene.add(fill);
     this.track = new Track(this.scene, physics);
@@ -612,7 +612,7 @@ export class NightlineGame {
   }
 
   private spawnOpponents(start: number): void {
-    const colors = [0x397c95, 0xb14c48, 0xd1a64a, 0x7870a5];
+    const colors = [0x55d9e8, 0xff7048, 0xbbc6d2, 0x8290a3];
     for (let i = 0; i < 4; i++) {
       const stats: VehicleStats = { ...VEHICLES[i % VEHICLES.length]!, color: colors[i]! };
       const model = buildVehicleModel(stats);
