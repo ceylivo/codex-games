@@ -43,7 +43,7 @@ export class SaveManager {
       const settings = parsed.settings ?? DEFAULT_SAVE.settings;
       const selected = ["spectre", "vandal", "aether"].includes(String(parsed.selectedVehicle))
         ? parsed.selectedVehicle as VehicleId : "spectre";
-      const unlocked = Array.isArray(parsed.unlocked)
+      const unlocked: VehicleId[] = Array.isArray(parsed.unlocked)
         ? parsed.unlocked.filter((v): v is VehicleId => ["spectre", "vandal", "aether"].includes(String(v)))
         : ["spectre"];
       const bestLaps: Record<string, number> = {};
