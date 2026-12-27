@@ -27,10 +27,30 @@
     <link rel="icon" type="image/svg+xml" href="/brand/icons/favicon.svg" />
     <link rel="apple-touch-icon" href="/brand/icons/app-icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <style>
+      html,body,#game-root{width:100%;height:100%;margin:0;background:#090D14}
+      #game-root{position:relative;overflow:hidden}
+      #loading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:linear-gradient(145deg,#090D14,#111823);color:#F4F7FA;opacity:1;visibility:visible;pointer-events:auto;transition:opacity .55s ease,visibility .55s ease}
+      #loading.loaded{opacity:0;visibility:hidden;pointer-events:none}
+      #loading .loading-logo{display:block;width:min(245px,65vw);max-height:190px;object-fit:contain}
+      #loading .loading-label{margin-top:10px;color:#BBC6D2;font:800 9px/1.4 system-ui,sans-serif;letter-spacing:3px}
+      #loading .loading-tagline{color:#55D9E8;font:700 8px/1.5 system-ui,sans-serif;letter-spacing:2.3px}
+      #loading .loading-bar{width:min(220px,68vw);height:2px;margin-top:10px;background:rgba(187,198,210,.16);overflow:hidden}
+      #loading .loading-bar i{display:block;width:8%;height:100%;background:#55D9E8;box-shadow:0 0 14px rgba(85,217,232,.5);transition:width .35s ease}
+      #loading small{color:#8290A3;font:700 7px/1.5 system-ui,sans-serif;letter-spacing:2px;text-align:center}
+      #loading .loading-error{max-width:440px;color:#BBC6D2;font:500 12px/1.8 system-ui,sans-serif;text-align:center}
+    </style>
   </head>
   <body>
     <div id="game-root">
       <canvas id="world" aria-label="NYXVELO 3D racing world"></canvas>
+      <div id="loading" class="loading-screen" role="status" aria-live="polite" aria-label="Loading NYXVELO">
+        <img class="loading-logo" src="/brand/logo/nyxvelo-stacked.svg" alt="NYXVELO" />
+        <div class="loading-label" id="loading-stage">STARTING NYXVELO</div>
+        <div class="loading-tagline">OWN THE NIGHT. RULE THE LINE.</div>
+        <div class="loading-bar" role="progressbar" aria-label="Game loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><i id="loading-progress" style="width:8%"></i></div>
+        <small id="loading-detail">PREPARING NIGHT CIRCUIT SYSTEMS</small>
+      </div>
       <div id="ui-root"></div>
     </div>
     <script type="module" src="/src/main.ts"></script>

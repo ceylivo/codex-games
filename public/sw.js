@@ -1,4 +1,4 @@
-const CACHE_NAME = "nyxvelo-static-v2";
+const CACHE_NAME = "nyxvelo-static-v3";
 const CORE_ASSETS = [
   "/",
   "/manifest.webmanifest",
@@ -11,7 +11,8 @@ const CORE_ASSETS = [
   "/brand/logo/nyxvelo-black.svg",
   "/brand/logo/nyxvelo-symbol.svg",
   "/brand/logo/nyxvelo-stacked.svg",
-  "/brand/backgrounds/brand-background.svg"
+  "/brand/backgrounds/brand-background.svg",
+  "/brand/social/og-image.svg"
 ];
 
 self.addEventListener("install", (event) => {

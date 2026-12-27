@@ -133,13 +133,13 @@ export class GameUI {
           <div class="touch-drive"><button data-control="brake">BRAKE</button><button data-control="handbrake">HB</button><button data-control="nitro">N₂O</button><button class="accelerate" data-control="accelerate">GO</button></div>
         </div>
       </section>
-      <div class="loading-screen" id="loading"><img class="loading-logo" src="/brand/logo/nyxvelo-stacked.svg" alt="NYXVELO" /><div class="loading-label">NIGHT CIRCUIT RACING</div><div class="loading-tagline">OWN THE NIGHT. RULE THE LINE.</div><div class="loading-bar"><i></i></div><small>A CEYLIVO GAMES PRODUCTION</small></div>
       <div class="toast" id="toast" role="status"></div>
     `;
     this.hud = this.root.querySelector("#hud") as HTMLElement;
     this.renderGarage();
     this.renderSettings();
     this.renderStats();
+    this.root.classList.toggle("reduced-motion", this.currentSave.settings.reducedMotion);
     this.updateCredits();
   }
 
@@ -244,7 +244,6 @@ export class GameUI {
       countdown.textContent = snapshot.countdown > 0 ? String(Math.ceil(snapshot.countdown)) : "";
       countdown.classList.toggle("active", snapshot.countdown > 0);
     }
-    this.root.querySelector<HTMLElement>(".hud-camera b")!.textContent = "01";
   }
 
   updateCamera(mode: number): void {
