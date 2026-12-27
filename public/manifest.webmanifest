@@ -1,0 +1,19 @@
+{
+  "name": "NIGHTLINE — Own the Night",
+  "short_name": "NIGHTLINE",
+  "description": "An independent 3D night racing experience.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#050a12",
+  "theme_color": "#050a12",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
