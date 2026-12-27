@@ -27,7 +27,7 @@ async function boot(): Promise<void> {
   try {
     await RAPIER.init();
     const physics = new RAPIER.World({ x: 0, y: 0, z: 0 });
-    const game = new NightlineGame(canvas, physics, save.value.settings.quality);
+    const game = new NightlineGame(canvas, physics, save.value.settings.quality, save.value.selectedVehicle);
     game.setControls(() => input.read());
     const ui = new GameUI(root, save.value, {
       start: (mode, vehicle) => {
@@ -38,9 +38,10 @@ async function boot(): Promise<void> {
       resume: () => game.resume(),
       backToMenu: () => game.stopToMenu(),
       camera: () => game.toggleCamera(),
-      save: (mutator) => { save.update(mutator); ui.updateSave(save.value as typeof save.value as never); },
+      save: (mutator) => { save.update(mutator); ui.updateSave(structuredClone(save.value)); },
       setting: (quality, shadows) => game.setQuality(quality, shadows),
       volume: (volume) => audio.setVolume(volume),
+      vehicleSelected: (vehicle) => game.setPreviewVehicle(vehicle),
       soundUnlock: () => audio.unlock(save.value.settings.masterVolume)
     });
     game.callbacks({
@@ -61,8 +62,7 @@ async function boot(): Promise<void> {
     };
     window.setTimeout(hideLoading, 450);
     document.addEventListener("keydown", (event) => {
-      if (event.key.toLowerCase() === "c") game.toggleCamera();
-      if (event.key === "Escape" && game.paused) game.resume();
+      if (event.key.toLowerCase() === "c" && !event.repeat) game.toggleCamera();
     });
     window.addEventListener("beforeunload", () => {
       input.dispose();

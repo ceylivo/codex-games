@@ -471,8 +471,8 @@ export class NightlineGame {
   private readonly camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1800);
   private readonly track: Track;
   private readonly clock = new THREE.Clock();
-  private readonly preview: THREE.Group;
-  private readonly previewWheels: THREE.Mesh[];
+  private preview: THREE.Group;
+  private previewWheels: THREE.Mesh[];
   private readonly ambient: THREE.HemisphereLight;
   private player?: PlayerCar;
   private opponents: Opponent[] = [];
@@ -501,7 +501,8 @@ export class NightlineGame {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly physics: RAPIER.World,
-    quality: Quality
+    quality: Quality,
+    previewVehicle: VehicleId = "spectre"
   ) {
     this.quality = quality;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== "low", powerPreference: "high-performance" });
@@ -535,7 +536,7 @@ export class NightlineGame {
     starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     this.stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x89a9bc, size: 0.8, transparent: true, opacity: 0.65 }));
     this.scene.add(this.stars);
-    const previewStats = VEHICLES[0]!;
+    const previewStats = VEHICLES.find((v) => v.id === previewVehicle) ?? VEHICLES[0]!;
     const preview = buildVehicleModel(previewStats);
     this.preview = preview.group;
     this.previewWheels = preview.wheels;
@@ -612,6 +613,25 @@ export class NightlineGame {
     this.player = undefined;
     for (const opponent of this.opponents) this.scene.remove(opponent.mesh);
     this.opponents = [];
+  }
+
+  setPreviewVehicle(vehicleId: VehicleId): void {
+    if (this.player) return;
+    this.scene.remove(this.preview);
+    const next = buildVehicleModel(VEHICLES.find((v) => v.id === vehicleId) ?? VEHICLES[0]!);
+    this.preview = next.group;
+    this.previewWheels = next.wheels;
+    this.preview.position.set(0, 0.3, 0);
+    this.scene.add(this.preview);
+  }
+
+  stopToMenu(): void {
+    this.stopRace();
+    this.preview.visible = true;
+    this.isPaused = false;
+    this.countdown = 0;
+    this.camera.position.set(-18, 9, 17);
+    this.camera.lookAt(0, 0, 0);
   }
 
   pause(): void { this.isPaused = true; }

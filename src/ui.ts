@@ -11,6 +11,7 @@ export interface UIActions {
   save: (mutator: (save: PlayerSave) => void) => void;
   setting: (quality: PlayerSave["settings"]["quality"], shadows: boolean) => void;
   volume: (volume: number) => void;
+  vehicleSelected: (vehicle: VehicleId) => void;
   soundUnlock: () => void;
 }
 
@@ -26,6 +27,7 @@ function formatTime(seconds: number): string {
 
 export class GameUI {
   private screen: Screen = "menu";
+  private isPlaying = false;
   private selectedMode: "quick" | "time" | "free" = "quick";
   private selectedVehicle: VehicleId;
   private hud?: HTMLElement;
@@ -168,6 +170,7 @@ export class GameUI {
           if (vehicle) {
             this.selectedVehicle = vehicle;
             this.actions.save((save) => { save.selectedVehicle = vehicle; });
+            this.actions.vehicleSelected(vehicle);
             this.renderGarage();
             this.toast(VEHICLES.find((v) => v.id === vehicle)?.name + " SELECTED");
           }
@@ -185,16 +188,20 @@ export class GameUI {
       this.actions.save((save) => { save.settings.masterVolume = volume; });
     });
     window.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && this.screen !== "menu" && this.screen !== "pause" && this.screen !== "results" && this.screen !== "modes" && this.screen !== "garage" && this.screen !== "settings" && this.screen !== "stats" && this.screen !== "credits") {
-        this.actions.pause(); this.show("pause");
-      } else if (event.key === "Escape" && this.screen === "pause") {
-        this.actions.resume(); this.showHud();
+      if (event.key !== "Escape" || event.repeat) return;
+      if (this.screen === "pause") {
+        this.actions.resume();
+        this.showHud();
+      } else if (this.isPlaying) {
+        this.actions.pause();
+        this.show("pause");
       }
     });
   }
 
   show(screen: Screen): void {
     this.screen = screen;
+    this.isPlaying = screen === "pause";
     for (const name of screens) {
       const el = this.root.querySelector<HTMLElement>(`[data-screen="${name}"]`);
       el?.classList.toggle("active", name === screen);
@@ -206,6 +213,7 @@ export class GameUI {
 
   showHud(): void {
     this.screen = "menu";
+    this.isPlaying = true;
     for (const name of screens) this.root.querySelector<HTMLElement>(`[data-screen="${name}"]`)?.classList.remove("active");
     this.hud?.classList.add("visible");
     this.root.classList.add("in-game");
@@ -233,7 +241,6 @@ export class GameUI {
     if (countdown) {
       countdown.textContent = snapshot.countdown > 0 ? String(Math.ceil(snapshot.countdown)) : "";
       countdown.classList.toggle("active", snapshot.countdown > 0);
-      if (snapshot.countdown <= 0) countdown.textContent = "GO";
     }
     this.root.querySelector<HTMLElement>(".hud-camera b")!.textContent = "01";
   }
@@ -323,7 +330,6 @@ export class GameUI {
     if (el) el.textContent = this.currentSave.credits.toLocaleString() + " CR";
   }
 
-  private showHud(): void;
   private toast(message: string): void {
     const toast = this.root.querySelector<HTMLElement>("#toast");
     if (!toast) return;
