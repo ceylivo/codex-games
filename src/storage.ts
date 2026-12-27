@@ -56,7 +56,7 @@ export class SaveManager {
         version: 1,
         credits: Math.floor(numberIn(parsed.credits, 0, 9999999, 0)),
         selectedVehicle: selected,
-        unlocked: unlocked.length ? Array.from(new Set<VehicleId>(["spectre" as VehicleId, ...unlocked])) : ["spectre"],
+        unlocked: unlocked.length ? Array.from(new Set(unlocked.concat("spectre" as VehicleId))) : ["spectre"],
         bestLaps,
         completedRaces: Math.floor(numberIn(parsed.completedRaces, 0, 999999, 0)),
         settings: {
