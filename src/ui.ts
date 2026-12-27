@@ -223,7 +223,7 @@ export class GameUI {
 
   update(snapshot: GameSnapshot): void {
     this.lastSnapshot = snapshot;
-    if (this.screen !== "menu" && this.screen !== "pause" && this.screen !== "results") return;
+    if (!this.isPlaying || this.screen === "results") return;
     this.hud?.classList.add("visible");
     const set = (selector: string, value: string) => { const el = this.root.querySelector<HTMLElement>(selector); if (el) el.textContent = value; };
     set("#hud-speed", String(snapshot.speed).padStart(3, "0"));
