@@ -69,6 +69,20 @@ async function boot(): Promise<void> {
     document.addEventListener("keydown", (event) => {
       if (event.key.toLowerCase() === "c" && !event.repeat) game.toggleCamera();
     });
+    if ("serviceWorker" in navigator && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let didReload = false;
+      const reloadWhenControlled = () => {
+        if (!hadController && !didReload && navigator.serviceWorker.controller) {
+          didReload = true;
+          window.location.reload();
+        }
+      };
+      navigator.serviceWorker.addEventListener("controllerchange", reloadWhenControlled);
+      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(reloadWhenControlled).catch((error: unknown) => {
+        console.warn("NIGHTLINE offline cache could not be registered", error);
+      });
+    }
     window.addEventListener("beforeunload", () => {
       input.dispose();
       game.dispose();
