@@ -16,13 +16,14 @@ Write the name as **NYXVELO** in uppercase. Do not split, hyphenate or pluralise
 
 ## 2. Logo system
 
-The identity uses an original geometric NV track-mark and a custom vector wordmark assembled from angular, open-stroke letterforms.
+The identity uses the Circuit Apex mark: a top-down urban circuit with a defined apex and racing-line exit. It pairs with the custom NYXVELO vector wordmark drawn from angular, open-stroke letterforms.
 
 | Asset | Use |
 |---|---|
 | nyxvelo-primary.svg | Main signature with descriptor and cyan mark |
 | nyxvelo-secondary.svg | Compact horizontal lockup |
 | nyxvelo-stacked.svg | Centered/square compositions |
+| nyxvelo-wordmark.svg | Custom wordmark-only signature |
 | nyxvelo-symbol.svg | App icon, favicon and small UI placements |
 | nyxvelo-monochrome.svg | Single-colour neutral applications |
 | nyxvelo-white.svg | Dark backgrounds |
@@ -30,7 +31,7 @@ The identity uses an original geometric NV track-mark and a custom vector wordma
 
 ### Clear space and minimum size
 
-- Keep clear space around the logo at least the height of the NV mark's cyan baseline.
+- Keep clear space around the logo at least the height of the Circuit Apex mark's primary track stroke.
 - Do not place text, borders or other marks inside that clear-space zone.
 - Primary/secondary lockups: minimum 150 CSS px wide for digital use.
 - Stacked lockup: minimum 104 CSS px wide.
@@ -89,3 +90,14 @@ Use concise, confident language. The voice is precise and performance-led, never
 ## 8. Studio attribution
 
 Use the exact credit **A CEYLIVO GAMES PRODUCTION** on launch/credits materials. Ceylivo Games is the production credit; NYXVELO remains the game/product brand.
+
+
+## 8. Logo concept decision — Generation 02
+
+Three vector directions were compared before updating the master artwork:
+
+1. **Circuit Apex (selected):** a top-down circuit bend with a clear apex and racing-line exit. It communicates an actual racing environment, remains recognizable at favicon scale and naturally connects with the game's circuit identity.
+2. **NYXVELO Monogram:** a custom N/X construction with an embedded track line. Strong wordmark compatibility, but less immediately readable as a circuit when reduced.
+3. **Velocity Form:** a continuous directional line that accelerates through a controlled bend. Distinctive motion, but less ownable and more dependent on context.
+
+The selected Circuit Apex geometry is the master mark used by the horizontal, stacked, symbol, monochrome, white, black, app, favicon, loading and social variants. Keep the master path consistent; only the application colours and lockup change. See `docs/NYXVELO_LOGO_CONCEPTS.html` for the visual comparison and scoring.

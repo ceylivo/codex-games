@@ -84,7 +84,7 @@ async function boot(): Promise<void> {
     await RAPIER.init();
     setLoadingProgress(48, "BUILDING THE CIRCUIT", "LOADING THE NIGHT CITY");
 
-    const physics = new RAPIER.World({ x: 0, y: 0, z: 0 });
+    const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     const game = new NightlineGame(canvas, physics, save.value.settings.quality, save.value.selectedVehicle);
     game.setControls(() => input.read());
     setLoadingProgress(82, "PREPARING YOUR GARAGE", "CONNECTING THE DRIVER INTERFACE");
@@ -112,20 +112,23 @@ async function boot(): Promise<void> {
     game.callbacks({
       onSnapshot: (snapshot) => {
         ui.update(snapshot);
-        audio.update(snapshot.speed, snapshot.nitro < 0.95);
+        audio.update(snapshot.speed, snapshot.drifting, snapshot.gear);
       },
       onFinish: (result) => {
         audio.blip(740, 0.25);
         ui.finish(result);
       },
       onReady: () => audio.blip(620, 0.12),
-      onCamera: (mode) => ui.updateCamera(mode)
+      onCamera: (mode) => ui.updateCamera(mode),
+      onAutoPause: () => ui.show("pause")
     });
 
     if (save.value.settings.masterVolume === 0) audio.setVolume(0);
-    document.addEventListener("keydown", (event) => {
-      if (event.key.toLowerCase() === "c" && !event.repeat) game.toggleCamera();
-    });
+    const cameraShortcut = (event: KeyboardEvent) => {
+      const editing = event.target instanceof HTMLElement && Boolean(event.target.closest("input, textarea, select, [contenteditable='true']"));
+      if (event.key.toLowerCase() === "c" && !event.repeat && !editing) game.toggleCamera();
+    };
+    document.addEventListener("keydown", cameraShortcut);
 
     setLoadingProgress(94, "GRID READY", "FINISHING FINAL CHECKS");
     window.setTimeout(dismissPreloader, 240);
@@ -146,6 +149,7 @@ async function boot(): Promise<void> {
     }
 
     window.addEventListener("beforeunload", () => {
+      document.removeEventListener("keydown", cameraShortcut);
       input.dispose();
       game.dispose();
       audio.dispose();

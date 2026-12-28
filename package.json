@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "verify:brand": "node scripts/verify-branding.mjs"
+    "verify:brand": "node scripts/verify-branding.mjs",
+    "test:gameplay": "node scripts/test-steering.mjs",
+    "verify:game": "node scripts/verify-game-systems.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.17.3",
