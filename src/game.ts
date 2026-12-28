@@ -17,6 +17,7 @@ export interface GameSnapshot {
   countdown: number;
   nitro: number;
   mode: "quick" | "time" | "free";
+  drifting: boolean;
 }
 
 export interface VehicleStats {
@@ -336,7 +337,7 @@ function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: W
 
 class PlayerCar {
   readonly body:RAPIER.RigidBody;readonly model:THREE.Group;private readonly wheels:WheelRig[];private readonly stats:VehicleStats;private yaw:number;
-  private suspension=[.43,.43,.43,.43];nitro=1;speed=0;steering=0;
+  private suspension=[.43,.43,.43,.43];nitro=1;speed=0;steering=0;drifting=false;
   constructor(private readonly scene:THREE.Scene,private readonly physics:RAPIER.World,stats:VehicleStats,position:THREE.Vector3,yaw:number){
     this.stats=stats;this.yaw=yaw;const rotation={x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)};
     this.body=physics.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(position.x,.55,position.z).setRotation(rotation).setGravityScale(1).setLinearDamping(.025).setAngularDamping(.75).enabledRotations(false,true,false));
@@ -354,6 +355,7 @@ class PlayerCar {
     this.steering+=(input.steer-this.steering)*(1-Math.exp(-dt*10));const speedRatio=clamp(Math.abs(longitudinal)/32,0,1),maxAngle=this.stats.maxSteeringAngle*(1-speedRatio*.4);
     this.yaw+=steeringYawDelta(this.steering,longitudinal,this.stats.wheelBase,maxAngle,dt)*(.78+this.stats.handling*.12);
     const ns=Math.sin(this.yaw),nc=Math.cos(this.yaw),nextX=-ns*longitudinal+nc*lateral,nextZ=-nc*longitudinal-ns*lateral;
+    this.drifting = input.handbrake && Math.abs(lateral) > 3.8 && Math.abs(longitudinal) > 8;
     lateral*=Math.pow(input.handbrake?this.stats.handbrakeGrip:this.stats.grip,dt*60);if(offTrack)lateral*=Math.pow(.86,dt*60);
     const correctedX=-ns*longitudinal+nc*lateral,correctedZ=-nc*longitudinal-ns*lateral;
     const p=this.body.translation(),offsets:[number,number][]=[[-.82,-1.48],[.82,-1.48],[-.82,1.48],[.82,1.48]];let springImpulse=0;
@@ -768,10 +770,10 @@ export class NightlineGame {
   private emitSnapshot(progress: number): void {
     if (!this.player) return;
     const speed = this.player.speedMs * 3.6;
-    const gear = speed < 1 ? 1 : clamp(Math.floor(speed / 42) + 1, 1, 7);
+    const gear = speed < 1 ? 1 : clamp(1 + (speed > 36 ? Math.floor((speed - 36) / 34) : 0), 1, 7);
     this.onSnapshot?.({
       speed: Math.round(speed),
-      rpm: Math.round(900 + Math.min(speed / 255, 1) * 6900),
+      rpm: Math.round(900 + clamp((speed - (gear - 1) * 34) / 34, 0, 1) * 6900),
       gear,
       lap: this.lap,
       totalLaps: this.totalLaps,
@@ -781,7 +783,8 @@ export class NightlineGame {
       progress: progress * 100,
       countdown: this.countdown,
       nitro: this.player.nitro,
-      mode: this.mode
+      mode: this.mode,
+      drifting: this.player.drifting
     });
   }
 

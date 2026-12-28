@@ -112,7 +112,7 @@ async function boot(): Promise<void> {
     game.callbacks({
       onSnapshot: (snapshot) => {
         ui.update(snapshot);
-        audio.update(snapshot.speed, snapshot.nitro < 0.95);
+        audio.update(snapshot.speed, snapshot.drifting, snapshot.gear);
       },
       onFinish: (result) => {
         audio.blip(740, 0.25);
