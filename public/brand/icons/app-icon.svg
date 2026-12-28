@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NYXVELO app icon">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111823"/><stop offset="1" stop-color="#090D14"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<path d="M-40 410L245 125M110 555L395 270M260 555L545 270" stroke="#1A2431" stroke-width="24"/>
-<g transform="translate(82 74) scale(3.55)" color="#55D9E8">
-<path d="M12 76V17H25L48 44L71 17H84V76H67V45L48 67L29 45V76Z" fill="currentColor"/>
-<path d="M12 87H84" stroke="currentColor" stroke-width="4"/><path d="M48 5L57 16H39Z" fill="#FF7048"/>
-</g><path d="M78 438H434" stroke="#BBC6D2" stroke-opacity=".35" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NYXVELO Circuit Apex app icon"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#182735"/><stop offset="1" stop-color="#090D14"/></linearGradient><radialGradient id="glow"><stop stop-color="#55D9E8" stop-opacity=".18"/><stop offset="1" stop-color="#55D9E8" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><circle cx="256" cy="245" r="220" fill="url(#glow)"/><g stroke="#BBC6D2" stroke-opacity=".1" stroke-width="18"><path d="M-30 440L410 0M80 540L520 100M210 560L650 120"/></g><g transform="translate(63 63) scale(4.02)"><path d="M18 82V43C18 29.2 29.2 18 43 18H59C72 18 82 28 82 41V45C82 58 72 68 59 68H48C39.7 68 33 74.7 33 83" fill="none" stroke="#55D9E8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 82V72C33 62.6 40.6 55 50 55H62C70.3 55 77 48.3 77 40" fill="none" stroke="#FF7048" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7"/><circle cx="59" cy="68" r="4.8" fill="#FF7048"/></g><path d="M78 438H434" stroke="#BBC6D2" stroke-opacity=".35" stroke-width="3"/></svg>

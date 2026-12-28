@@ -8,13 +8,13 @@ NYXVELO (pronounced **NIKS-veh-loh**) is an independent premium 3D night-circuit
 
 ## Game experience
 
-- Three.js nighttime city circuit with procedurally generated asphalt, curbs, road barriers, illuminated buildings, skyline, fog and lighting.
-- Three original vehicle classes — sports, muscle and hyper — with distinct speed, acceleration, steering and grip characteristics.
-- Rapier 3D rigid-body vehicle simulation and track-side collision barriers.
+- Three.js night circuit with locally generated asphalt grain, reusable city silhouettes, illuminated window grids, road barriers, skyline, fog and track lighting.
+- Three original vehicle classes — sports, muscle and hyper — with sculpted procedural shells, detailed wheel/rim assemblies and per-class acceleration, steering, grip and drag tuning.
+- Rapier 3D chassis simulation with wheel raycasts, spring/damping suspension, lateral tire retention, speed-sensitive steering and track-side collisions.
 - Quick Race with four AI rivals, checkpoints, lap progression, standings and race results.
 - Time Trial with lap timing and personal-best persistence.
 - Free Drive for open-circuit exploration.
-- Keyboard, touch and standard browser gamepad input.
+- Unified keyboard, multi-pointer touch and standard browser gamepad input with a positive-left steering convention.
 - Three camera views, speed/RPM/gear/lap/position/timer/nitro HUD and countdown.
 - Garage, vehicle selection, settings, driver statistics, pause and results.
 - Local Web Audio engine tone and interface effects.
@@ -30,7 +30,7 @@ Primary tagline: **OWN THE NIGHT. RULE THE LINE.**
 Secondary tagline: **BUILT FOR THE THRILL.**  
 Production credit: **A CEYLIVO GAMES PRODUCTION**
 
-See docs/BRAND_GUIDELINES.md.
+See docs/BRAND_GUIDELINES.md and the three-route vector comparison in docs/NYXVELO_LOGO_CONCEPTS.html.
 
 ## Screenshots
 
@@ -43,6 +43,8 @@ Requirements: Node.js 20.19+ (or 22.12+).
 - Install: npm install
 - Start dev server: npm run dev
 - Brand and preloader regression checks: npm run verify:brand
+- Steering-direction tests: npm run test:gameplay
+- Game-system contract checks: npm run verify:game
 - Type-check: npm run typecheck
 - Production build: npm run build
 - Preview build: npm run preview

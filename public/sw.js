@@ -1,10 +1,11 @@
-const CACHE_NAME = "nyxvelo-static-v3";
+const CACHE_NAME = "nyxvelo-static-v4";
 const CORE_ASSETS = [
   "/",
   "/manifest.webmanifest",
   "/brand/icons/favicon.svg",
   "/brand/icons/app-icon.svg",
   "/brand/logo/nyxvelo-primary.svg",
+  "/brand/logo/nyxvelo-wordmark.svg",
   "/brand/logo/nyxvelo-secondary.svg",
   "/brand/logo/nyxvelo-monochrome.svg",
   "/brand/logo/nyxvelo-white.svg",
