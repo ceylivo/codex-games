@@ -6,6 +6,7 @@ on:
       - main
       - feat/nightline-3d-racing-game
       - feat/nyxvelo-brand-identity
+      - feat/nyxvelo-generation-02
       - fix/nyxvelo-preloader-and-polish
   pull_request:
     branches:
@@ -30,6 +31,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Verify branding and preloader assets
         run: npm run verify:brand
+      - name: Verify steering direction
+        run: npm run test:gameplay
       - name: Type-check
         run: npm run typecheck
       - name: Build static site
