@@ -255,3 +255,35 @@ button,input,select{font-family:var(--font-ui)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Generation 02: thumb controls, safe areas and live input states. */
+#ui-root, #ui-root .hud, #ui-root .screens { touch-action: manipulation; }
+#ui-root .touch-controls { bottom: calc(10px + env(safe-area-inset-bottom)); left: env(safe-area-inset-left); right: env(safe-area-inset-right); padding-inline: clamp(12px, 3vw, 28px); }
+#ui-root .touch-controls button { min-width: 52px; min-height: 52px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#ui-root .touch-controls button.is-active,
+#ui-root .touch-controls button:active { transform: translateY(2px) scale(.96); background: rgba(85,217,232,.28); border-color: var(--brand-cyan); box-shadow: 0 0 22px rgba(85,217,232,.2); }
+#ui-root .touch-drive .accelerate.is-active { background: #a4f5fa; color: #07121a; }
+@media (pointer: coarse) {
+  #ui-root .touch-controls { display: flex; align-items: flex-end; gap: clamp(10px, 3vw, 24px); }
+  #ui-root .touch-steer, #ui-root .touch-drive { gap: clamp(6px, 1.6vw, 12px); }
+  #ui-root .touch-steer button { width: clamp(56px, 13vw, 72px); height: clamp(56px, 13vw, 72px); border-radius: 50%; }
+  #ui-root .touch-drive button { width: clamp(54px, 12vw, 68px); height: clamp(56px, 12vw, 68px); border-radius: 12px; }
+  #ui-root .touch-drive .accelerate { width: clamp(64px, 14vw, 82px); height: clamp(64px, 14vw, 82px); border-radius: 15px; }
+  #ui-root .speed-block { bottom: calc(156px + env(safe-area-inset-bottom)); }
+  #ui-root .hud-pause { top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+  #ui-root .hud-camera { top: calc(58px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #ui-root .hud-top-left { max-width: 58vw; }
+  #ui-root .hud-top-right { top: calc(14px + env(safe-area-inset-top)); }
+  #ui-root .speed-block { right: 12px; bottom: calc(154px + env(safe-area-inset-bottom)); width: 142px; }
+  #ui-root .touch-controls { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  #ui-root .touch-steer, #ui-root .touch-drive { flex-wrap: wrap; max-width: 44vw; }
+  #ui-root .touch-drive { justify-content: flex-end; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #ui-root .touch-controls button { min-width: 46px; min-height: 46px; }
+  #ui-root .touch-steer button, #ui-root .touch-drive button { width: 48px; height: 48px; }
+  #ui-root .touch-drive .accelerate { width: 56px; height: 56px; }
+  #ui-root .speed-block { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}

@@ -84,7 +84,7 @@ async function boot(): Promise<void> {
     await RAPIER.init();
     setLoadingProgress(48, "BUILDING THE CIRCUIT", "LOADING THE NIGHT CITY");
 
-    const physics = new RAPIER.World({ x: 0, y: 0, z: 0 });
+    const physics = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     const game = new NightlineGame(canvas, physics, save.value.settings.quality, save.value.selectedVehicle);
     game.setControls(() => input.read());
     setLoadingProgress(82, "PREPARING YOUR GARAGE", "CONNECTING THE DRIVER INTERFACE");
@@ -119,7 +119,8 @@ async function boot(): Promise<void> {
         ui.finish(result);
       },
       onReady: () => audio.blip(620, 0.12),
-      onCamera: (mode) => ui.updateCamera(mode)
+      onCamera: (mode) => ui.updateCamera(mode),
+      onAutoPause: () => ui.show("pause")
     });
 
     if (save.value.settings.masterVolume === 0) audio.setVolume(0);
