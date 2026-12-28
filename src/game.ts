@@ -64,6 +64,7 @@ function createRoadTexture(): THREE.CanvasTexture | undefined {
   for(let i=0;i<48;i++){const x=(i*61)%canvas.width,y=(i*113)%canvas.height;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+i%5-2,y+4+i%12);ctx.stroke();}
   const texture=new THREE.CanvasTexture(canvas);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(1,90);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;return texture;
 }
+interface WheelRig { pivot: THREE.Group; spin: THREE.Group; }
 function disposeSceneObject(object: THREE.Object3D): void {
   const geometries=new Set<THREE.BufferGeometry>();const materials=new Set<THREE.Material>();
   object.traverse(child=>{const mesh=child as THREE.Mesh;if(mesh.geometry)geometries.add(mesh.geometry);if(mesh.material)(Array.isArray(mesh.material)?mesh.material:[mesh.material]).forEach(mat=>materials.add(mat));});
@@ -297,7 +298,7 @@ class Track {
     this.scene.add(skyline);
   }}
 
-function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: THREE.Mesh[]; headlights: THREE.Light[] } {
+function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: WheelRig[]; headlights: THREE.Light[] } {
   const group=new THREE.Group(),bodyMat=new THREE.MeshPhysicalMaterial({color:stats.color,metalness:.78,roughness:.22,clearcoat:1,clearcoatRoughness:.11,side:THREE.DoubleSide});
   const glassMat=new THREE.MeshPhysicalMaterial({color:0x142a38,metalness:.32,roughness:.13,transmission:.04,transparent:true,opacity:.94,clearcoat:1,side:THREE.DoubleSide});
   const darkMat=new THREE.MeshStandardMaterial({color:0x080e15,metalness:.66,roughness:.3}),headMat=new THREE.MeshStandardMaterial({color:0xdff5ff,emissive:0x9ccfff,emissiveIntensity:3.1}),tailMat=new THREE.MeshStandardMaterial({color:0x9e1827,emissive:0xc6152e,emissiveIntensity:2.2}),trimMat=makeMaterial(0x74858e,.3,.86);
@@ -317,13 +318,14 @@ function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: T
   const mirror=new THREE.SphereGeometry(.12,12,8);add(mirror,darkMat,-.94,1.02,-.5);add(mirror,darkMat,.94,1.02,-.5);
   add(new THREE.BoxGeometry(.12,.13,2.1),darkMat,-1.02,.43,.1);add(new THREE.BoxGeometry(.12,.13,2.1),darkMat,1.02,.43,.1);
   const tireGeo=new THREE.CylinderGeometry(.43,.43,.34,28),rimGeo=new THREE.CylinderGeometry(.245,.245,.35,24),ringGeo=new THREE.TorusGeometry(.19,.03,8,24);
-  const tireMat=new THREE.MeshStandardMaterial({color:0x070a0e,roughness:.92}),rimMat=new THREE.MeshStandardMaterial({color:0x9aa9b3,metalness:.96,roughness:.19}),wheels:THREE.Mesh[]=[];
+  const tireMat=new THREE.MeshStandardMaterial({color:0x070a0e,roughness:.92}),rimMat=new THREE.MeshStandardMaterial({color:0x9aa9b3,metalness:.96,roughness:.19}),wheels:WheelRig[]=[];
   for(const z of [-1.52,1.52])for(const x of [-.98,.98]){
-    const pivot=new THREE.Group();pivot.position.set(x,.43,z);const tire=new THREE.Mesh(tireGeo,tireMat);tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
-    const rim=new THREE.Mesh(rimGeo,rimMat);rim.rotation.z=Math.PI/2;pivot.add(rim);const ring=new THREE.Mesh(ringGeo,rimMat);ring.rotation.y=Math.PI/2;ring.position.x=.18;pivot.add(ring);
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.37,12),trimMat);hub.rotation.z=Math.PI/2;pivot.add(hub);
-    for(let s=0;s<5;s++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.3,.045),rimMat);spoke.position.x=.18;spoke.rotation.x=s*TAU/5;pivot.add(spoke);}
-    group.add(pivot);wheels.push(tire);
+    const pivot=new THREE.Group();pivot.position.set(x,.43,z);const spin=new THREE.Group();pivot.add(spin);
+    const tire=new THREE.Mesh(tireGeo,tireMat);tire.rotation.z=Math.PI/2;tire.castShadow=true;spin.add(tire);
+    const rim=new THREE.Mesh(rimGeo,rimMat);rim.rotation.z=Math.PI/2;spin.add(rim);const ring=new THREE.Mesh(ringGeo,rimMat);ring.rotation.y=Math.PI/2;ring.position.x=.18;spin.add(ring);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.37,12),trimMat);hub.rotation.z=Math.PI/2;spin.add(hub);
+    for(let s=0;s<5;s++){const spoke=new THREE.Mesh(new THREE.BoxGeometry(.045,.3,.045),rimMat);spoke.position.x=.18;spoke.rotation.x=s*TAU/5;spin.add(spoke);}
+    group.add(pivot);wheels.push({pivot,spin});
   }
   const headlights:THREE.Light[]=[];for(const x of [-.66,.66]){const beam=new THREE.SpotLight(0xd6edff,34,76,Math.PI/7,.42,1.4);beam.position.set(x,.88,-2.34);beam.target.position.set(x,.18,-18);group.add(beam,beam.target);headlights.push(beam);}
   const underglow=new THREE.PointLight(stats.color,1.6,5,2);underglow.position.y=.06;group.add(underglow);
@@ -333,7 +335,7 @@ function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: T
 }
 
 class PlayerCar {
-  readonly body:RAPIER.RigidBody;readonly model:THREE.Group;private readonly wheels:THREE.Mesh[];private readonly stats:VehicleStats;private yaw:number;
+  readonly body:RAPIER.RigidBody;readonly model:THREE.Group;private readonly wheels:WheelRig[];private readonly stats:VehicleStats;private yaw:number;
   private suspension=[.43,.43,.43,.43];nitro=1;speed=0;steering=0;
   constructor(private readonly scene:THREE.Scene,private readonly physics:RAPIER.World,stats:VehicleStats,position:THREE.Vector3,yaw:number){
     this.stats=stats;this.yaw=yaw;const rotation={x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)};
@@ -364,7 +366,7 @@ class PlayerCar {
     this.physics.timestep=dt;this.physics.step();const v=this.body.linvel();this.speed=Math.hypot(v.x,v.z);this.sync(dt);
   }
   private sync(dt=0):void{const p=this.body.translation(),q=this.body.rotation();this.model.position.set(p.x,p.y-.55,p.z);this.model.rotation.y=2*Math.atan2(q.y,q.w);
-    const v=this.body.linvel(),wheelSpeed=Math.hypot(v.x,v.z);for(let i=0;i<this.wheels.length;i++){const wheel=this.wheels[i]!;wheel.rotation.x-=wheelSpeed*dt/.43;wheel.position.y=this.suspension[i]!;if(i<2)wheel.rotation.y=this.steering*this.stats.maxSteeringAngle*.72;}
+    const v=this.body.linvel(),wheelSpeed=Math.hypot(v.x,v.z);for(let i=0;i<this.wheels.length;i++){const wheel=this.wheels[i]!;wheel.spin.rotation.x-=wheelSpeed*dt/.43;wheel.pivot.position.y=this.suspension[i]!;if(i<2)wheel.pivot.rotation.y=this.steering*this.stats.maxSteeringAngle*.72;}
   }
   get position():THREE.Vector3{const p=this.body.translation();return new THREE.Vector3(p.x,p.y,p.z);}
   get speedMs():number{const v=this.body.linvel();return Math.hypot(v.x,v.z);}
@@ -377,7 +379,7 @@ interface Opponent {
   pace: number;
   lane: number;
   lap: number;
-  wheels: THREE.Mesh[];
+  wheels: WheelRig[];
 }
 
 export class NightlineGame {
@@ -387,7 +389,7 @@ export class NightlineGame {
   private readonly track: Track;
   private readonly clock = new THREE.Clock();
   private preview: THREE.Group;
-  private previewWheels: THREE.Mesh[];
+  private previewWheels: WheelRig[];
   private readonly ambient: THREE.HemisphereLight;
   private player?: PlayerCar;
   private opponents: Opponent[] = [];
@@ -526,20 +528,14 @@ export class NightlineGame {
   private stopRace(): void {
     this.player?.dispose();
     this.player = undefined;
-    for (const opponent of this.opponents) this.scene.remove(opponent.mesh);
+    for (const opponent of this.opponents) { this.scene.remove(opponent.mesh); disposeSceneObject(opponent.mesh); }
     this.opponents = [];
   }
 
   setPreviewVehicle(vehicleId: VehicleId): void {
     if (this.player) return;
     this.scene.remove(this.preview);
-    this.preview.traverse((object) => {
-      if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => material.dispose());
-      }
-    });
+    disposeSceneObject(this.preview);
     const next = buildVehicleModel(VEHICLES.find((v) => v.id === vehicleId) ?? VEHICLES[0]!);
     this.preview = next.group;
     this.previewWheels = next.wheels;
@@ -585,7 +581,7 @@ export class NightlineGame {
       const t = time * 0.00013;
       this.preview.rotation.y = Math.sin(t) * 0.13;
       this.preview.position.y = 0.3 + Math.sin(time * 0.001) * 0.035;
-      for (const wheel of this.previewWheels) wheel.rotation.x -= dt * 0.4;
+      for (const wheel of this.previewWheels) wheel.spin.rotation.x -= dt * 0.4;
       const p = new THREE.Vector3(-19 + Math.sin(t) * 3, 8, 16 + Math.cos(t) * 2);
       this.camera.position.lerp(p, 0.025);
       this.camera.lookAt(0, 0.2, 0);
@@ -628,7 +624,7 @@ export class NightlineGame {
       const normal = new THREE.Vector3(-tangent.z, 0, tangent.x);
       opponent.mesh.position.copy(point).addScaledVector(normal, opponent.lane);
       opponent.mesh.rotation.y = Math.atan2(-tangent.x, -tangent.z);
-      for (const wheel of opponent.wheels) wheel.rotation.x -= (opponent.pace * dt) / 0.43;
+      for (const wheel of opponent.wheels) wheel.spin.rotation.x -= (opponent.pace * dt) / 0.43;
     }
   }
 
