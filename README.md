@@ -23,7 +23,7 @@ NYXVELO (pronounced **NIKS-veh-loh**) is an independent premium 3D night-circuit
 
 ## Brand identity
 
-The NYXVELO identity includes primary, secondary, stacked, symbol, monochrome, white and black SVG logos; app/favicons; background artwork; social sharing artwork; central CSS tokens and documented usage rules.
+The NYXVELO identity includes primary, secondary, stacked, symbol, monochrome, white and black SVG logos; SVG app/favicons; background artwork; 1200 × 630 SVG social sharing artwork; central CSS tokens and documented usage rules.
 
 Official descriptor: **NIGHT CIRCUIT RACING**  
 Primary tagline: **OWN THE NIGHT. RULE THE LINE.**  
@@ -42,6 +42,7 @@ Requirements: Node.js 20.19+ (or 22.12+).
 
 - Install: npm install
 - Start dev server: npm run dev
+- Brand and preloader regression checks: npm run verify:brand
 - Type-check: npm run typecheck
 - Production build: npm run build
 - Preview build: npm run preview
@@ -72,7 +73,7 @@ Connect the GitHub repository and configure:
 - Build output directory: dist
 - Node.js version: 22
 
-No backend, database, Worker runtime, paid APIs or external asset service is required. The service worker version changes with the branded asset shell so previously cached NIGHTLINE shell assets are invalidated.
+No backend, database, Worker runtime, paid APIs or external asset service is required. The service worker uses a versioned NYXVELO asset shell and replaces older cached application shells on activation.
 
 ## Architecture
 
@@ -82,7 +83,9 @@ No backend, database, Worker runtime, paid APIs or external asset service is req
 - src/brand.css: central identity tokens, typography and branded interface layer.
 - src/storage.ts: validated versioned LocalStorage profile. The existing save key and data schema are preserved.
 - src/audio.ts: Web Audio engine and effects.
-- src/main.ts: WebGL check, application bootstrap and service-worker registration.
+- src/main.ts: static startup preloader, staged initialization, lazy 3D engine imports, WebGL check and service-worker registration.
+- vite.config.ts: split Three.js and Rapier into dedicated production chunks.
+- scripts/verify-branding.mjs: checks core brand asset paths and the static preloader lifecycle.
 - public/brand/: vector logos, icons, background artwork and social image.
 
 ## Asset and dependency licensing
