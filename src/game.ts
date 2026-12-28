@@ -414,6 +414,16 @@ export class NightlineGame {
   private onReady?: () => void;
   private onCamera?: (mode: number) => void;
   private readonly stars: THREE.Points;
+  private readonly mobileDevice: boolean;
+  private adaptiveScale = 1;
+  private frameDurationTotal = 0;
+  private frameSamples = 0;
+  private slowWindows = 0;
+  private fastWindows = 0;
+  private disposed = false;
+  private contextLost = false;
+  private shadowsEnabled = true;
+  private onAutoPause?: () => void;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -422,13 +432,13 @@ export class NightlineGame {
     previewVehicle: VehicleId = "spectre"
   ) {
     this.quality = quality;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== "low", powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.8 : 1.2));
+    this.mobileDevice = window.matchMedia("(pointer: coarse)").matches || (navigator.maxTouchPoints ?? 0) > 1;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== "low" && !this.mobileDevice, powerPreference: "high-performance" });
+    this.applyRenderQuality();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.shadowMap.enabled = quality === "high";
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene.background = new THREE.Color(0x090d14);
     this.scene.fog = new THREE.FogExp2(0x111823, 0.00145);
@@ -436,22 +446,23 @@ export class NightlineGame {
     this.scene.add(this.ambient);
     const moon = new THREE.DirectionalLight(0x8cb9d5, 2.3);
     moon.position.set(-120, 190, 60);
-    moon.castShadow = quality === "high";
+    moon.castShadow = !this.mobileDevice && quality === "high";
     moon.shadow.mapSize.set(1024, 1024);
     this.scene.add(moon);
     const fill = new THREE.PointLight(0x143845, 140, 310, 2);
     fill.position.set(20, 45, -10);
     this.scene.add(fill);
     this.track = new Track(this.scene, physics);
-    const starPositions = new Float32Array(1800 * 3);
-    for (let i = 0; i < 1800; i++) {
+    const starCount = this.mobileDevice ? 850 : 1800;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
       starPositions[i * 3] = (Math.random() - 0.5) * 1200;
       starPositions[i * 3 + 1] = 90 + Math.random() * 300;
       starPositions[i * 3 + 2] = (Math.random() - 0.5) * 1200;
     }
     const starGeometry = new THREE.BufferGeometry();
     starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-    this.stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x89a9bc, size: 0.8, transparent: true, opacity: 0.65 }));
+    this.stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x89a9bc, size: this.mobileDevice ? 0.65 : 0.8, transparent: true, opacity: 0.65 }));
     this.scene.add(this.stars);
     const previewStats = VEHICLES.find((v) => v.id === previewVehicle) ?? VEHICLES[0]!;
     const preview = buildVehicleModel(previewStats);
@@ -463,6 +474,10 @@ export class NightlineGame {
     this.camera.lookAt(0, 0, 0);
     this.resize();
     window.addEventListener("resize", this.resize);
+    window.addEventListener("orientationchange", this.resize);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
+    this.canvas.addEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.addEventListener("webglcontextrestored", this.onContextRestored);
     this.raf = requestAnimationFrame(this.render);
   }
 
@@ -471,18 +486,19 @@ export class NightlineGame {
     onFinish?: (result: { position: number; time: number; reward: number; bestLap: number }) => void;
     onReady?: () => void;
     onCamera?: (mode: number) => void;
+    onAutoPause?: () => void;
   }): void {
     this.onSnapshot = options.onSnapshot;
     this.onFinish = options.onFinish;
     this.onReady = options.onReady;
     this.onCamera = options.onCamera;
+    this.onAutoPause = options.onAutoPause;
   }
 
   setQuality(quality: Quality, shadows: boolean): void {
     this.quality = quality;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === "high" ? 1.8 : quality === "medium" ? 1.35 : 1));
-    this.renderer.shadowMap.enabled = shadows && quality === "high";
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.shadowsEnabled = shadows;
+    this.applyRenderQuality();
   }
 
   start(mode: "quick" | "time" | "free", vehicleId: VehicleId): void {
@@ -557,24 +573,98 @@ export class NightlineGame {
   toggleCamera(): void { this.cameraMode = (this.cameraMode + 1) % 3; this.onCamera?.(this.cameraMode); }
   get paused(): boolean { return this.isPaused; }
 
+  private applyRenderQuality(): void {
+    const cap = this.mobileDevice
+      ? (this.quality === "high" ? 1.1 : this.quality === "medium" ? 0.9 : 0.72)
+      : (this.quality === "high" ? 1.65 : this.quality === "medium" ? 1.3 : 1);
+    this.renderer.setPixelRatio(Math.max(0.62, Math.min(window.devicePixelRatio || 1, cap * this.adaptiveScale)));
+    this.renderer.shadowMap.enabled = this.shadowsEnabled && !this.mobileDevice && this.quality === "high";
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  private onVisibilityChange = (): void => {
+    this.last = 0;
+    this.accumulator = 0;
+    if (document.hidden) {
+      cancelAnimationFrame(this.raf);
+      if (this.player && !this.isPaused) {
+        this.isPaused = true;
+        this.onAutoPause?.();
+      }
+    } else if (!this.disposed && !this.contextLost) {
+      this.raf = requestAnimationFrame(this.render);
+    }
+  };
+
+  private onContextLost = (event: Event): void => {
+    event.preventDefault();
+    this.contextLost = true;
+    cancelAnimationFrame(this.raf);
+    if (this.player && !this.isPaused) {
+      this.isPaused = true;
+      this.onAutoPause?.();
+    }
+  };
+
+  private onContextRestored = (): void => {
+    this.contextLost = false;
+    this.last = 0;
+    this.accumulator = 0;
+    this.renderer.resetState();
+    this.applyRenderQuality();
+    if (!this.disposed && !document.hidden) this.raf = requestAnimationFrame(this.render);
+  };
+
+  private adaptQuality(dt: number): void {
+    this.frameDurationTotal += dt;
+    this.frameSamples++;
+    if (this.frameDurationTotal < 1) return;
+    const average = this.frameDurationTotal / Math.max(1, this.frameSamples);
+    this.frameDurationTotal = 0;
+    this.frameSamples = 0;
+    if (average > 0.024) {
+      this.slowWindows++;
+      this.fastWindows = 0;
+    } else if (average < 0.0165) {
+      this.fastWindows++;
+      this.slowWindows = 0;
+    } else {
+      this.slowWindows = 0;
+      this.fastWindows = 0;
+    }
+    if (this.slowWindows >= 2 && this.adaptiveScale > 0.68) {
+      this.adaptiveScale = Math.max(0.68, this.adaptiveScale - 0.1);
+      this.slowWindows = 0;
+      this.applyRenderQuality();
+    } else if (this.fastWindows >= 4 && this.adaptiveScale < 1) {
+      this.adaptiveScale = Math.min(1, this.adaptiveScale + 0.05);
+      this.fastWindows = 0;
+      this.applyRenderQuality();
+    }
+  }
+
   private resize = (): void => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
+    const width = window.visualViewport?.width ?? window.innerWidth;
+    const height = window.visualViewport?.height ?? window.innerHeight;
     this.camera.aspect = width / Math.max(1, height);
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(width, height);
+    this.renderer.setSize(width, height, false);
   };
 
   private render = (time: number): void => {
+    if (this.disposed || this.contextLost || document.hidden) return;
     this.raf = requestAnimationFrame(this.render);
     const dt = Math.min((time - (this.last || time)) / 1000, 0.05);
     this.last = time;
+    this.adaptQuality(dt);
     if (!this.isPaused) {
-      this.accumulator += dt;
+      this.accumulator = Math.min(this.accumulator + dt, 3 / 60);
       const fixed = 1 / 60;
-      while (this.accumulator >= fixed) {
+      let steps = 0;
+      while (this.accumulator >= fixed && steps < 3) {
         this.update(fixed);
         this.accumulator -= fixed;
+        steps++;
       }
     }
     if (!this.player) {
@@ -696,9 +786,15 @@ export class NightlineGame {
   }
 
   dispose(): void {
+    this.disposed = true;
     cancelAnimationFrame(this.raf);
     window.removeEventListener("resize", this.resize);
+    window.removeEventListener("orientationchange", this.resize);
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
+    this.canvas.removeEventListener("webglcontextlost", this.onContextLost);
+    this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
     this.stopRace();
+    disposeSceneObject(this.scene);
     this.renderer.dispose();
   }
 }
