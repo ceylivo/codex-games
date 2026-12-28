@@ -197,7 +197,8 @@ class Track {
     const poleGeometry = new THREE.CylinderGeometry(0.12, 0.18, 10, 8);
     const poleMaterial = makeMaterial(0x25323a, 0.8, 0.6);
     const lightGeometry = new THREE.BoxGeometry(1.8, 0.16, 0.42);
-    const lightMaterial = new THREE.MeshStandardMaterial({ color: 0xb6c9d2, emissive: 0x55d9e8, emissiveIntensity: 1.6 });
+    const lightMaterial = new THREE.MeshStandardMaterial({ color: 0xb6c9d2, emissive: 0x55d9e8, emissiveIntensity: 1.35 });
+    const warmLightMaterial = new THREE.MeshStandardMaterial({ color: 0xe8cda7, emissive: 0xd69b56, emissiveIntensity: 1.15 });
     for (let i = 0; i < 40; i++) {
       const t = i / 40;
       const point = this.point(t);
@@ -211,9 +212,9 @@ class Track {
         group.rotation.y = Math.atan2(-tangent.x, -tangent.z);
         const pole = new THREE.Mesh(poleGeometry, poleMaterial);
         pole.position.y = -1;
-        const lamp = new THREE.Mesh(lightGeometry, lightMaterial);
+        const lamp = new THREE.Mesh(lightGeometry, i % 3 === 1 ? warmLightMaterial : lightMaterial);
         lamp.position.set(-side * 0.65, 4, 0);
-        const glow = new THREE.PointLight(0x55d9e8, 30, 35, 2);
+        const glow = new THREE.PointLight(i % 3 === 1 ? 0xffb86b : 0x55d9e8, 26, 32, 2);
         glow.position.copy(lamp.position);
         group.add(pole, lamp);
         if (i % 4 === 0) group.add(glow);
@@ -299,7 +300,7 @@ class Track {
     this.scene.add(skyline);
   }}
 
-function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: WheelRig[]; headlights: THREE.Light[] } {
+function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: WheelRig[]; headlights: THREE.Light[]; brakeMaterial: THREE.MeshStandardMaterial } {
   const group=new THREE.Group(),bodyMat=new THREE.MeshPhysicalMaterial({color:stats.color,metalness:.78,roughness:.22,clearcoat:1,clearcoatRoughness:.11,side:THREE.DoubleSide});
   const glassMat=new THREE.MeshPhysicalMaterial({color:0x142a38,metalness:.32,roughness:.13,transmission:.04,transparent:true,opacity:.94,clearcoat:1,side:THREE.DoubleSide});
   const darkMat=new THREE.MeshStandardMaterial({color:0x080e15,metalness:.66,roughness:.3}),headMat=new THREE.MeshStandardMaterial({color:0xdff5ff,emissive:0x9ccfff,emissiveIntensity:3.1}),tailMat=new THREE.MeshStandardMaterial({color:0x9e1827,emissive:0xc6152e,emissiveIntensity:2.2}),trimMat=makeMaterial(0x74858e,.3,.86);
@@ -332,17 +333,17 @@ function buildVehicleModel(stats: VehicleStats): { group: THREE.Group; wheels: W
   const underglow=new THREE.PointLight(stats.color,1.6,5,2);underglow.position.y=.06;group.add(underglow);
   if(!muscle){add(new THREE.BoxGeometry(1.62,.08,.22),darkMat,0,1.14,2.06);add(new THREE.BoxGeometry(.12,.3,.12),darkMat,-.58,.98,2.03);add(new THREE.BoxGeometry(.12,.3,.12),darkMat,.58,.98,2.03);}
   else add(new THREE.BoxGeometry(1.78,.06,.12),trimMat,0,.74,2.12);
-  return {group,wheels,headlights};
+  return {group,wheels,headlights,brakeMaterial:tailMat};
 }
 
 class PlayerCar {
-  readonly body:RAPIER.RigidBody;readonly model:THREE.Group;private readonly wheels:WheelRig[];private readonly stats:VehicleStats;private yaw:number;
+  readonly body:RAPIER.RigidBody;readonly model:THREE.Group;private readonly wheels:WheelRig[];private readonly brakeMaterial:THREE.MeshStandardMaterial;private readonly stats:VehicleStats;private yaw:number;
   private suspension=[.43,.43,.43,.43];nitro=1;speed=0;steering=0;drifting=false;
   constructor(private readonly scene:THREE.Scene,private readonly physics:RAPIER.World,stats:VehicleStats,position:THREE.Vector3,yaw:number){
     this.stats=stats;this.yaw=yaw;const rotation={x:0,y:Math.sin(yaw/2),z:0,w:Math.cos(yaw/2)};
     this.body=physics.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(position.x,.55,position.z).setRotation(rotation).setGravityScale(1).setLinearDamping(.025).setAngularDamping(.75).enabledRotations(false,true,false));
     physics.createCollider(RAPIER.ColliderDesc.cuboid(1.02,.42,2.34).setFriction(.88).setRestitution(.04).setMass(stats.mass),this.body);
-    const visual=buildVehicleModel(stats);this.model=visual.group;this.wheels=visual.wheels;scene.add(this.model);this.sync();
+    const visual=buildVehicleModel(stats);this.model=visual.group;this.wheels=visual.wheels;this.brakeMaterial=visual.brakeMaterial;scene.add(this.model);this.sync();
   }
   step(dt:number,input:DriverInput,offTrack:boolean):void{
     const rotation=this.body.rotation();this.yaw=2*Math.atan2(rotation.y,rotation.w);const velocity=this.body.linvel(),sin=Math.sin(this.yaw),cos=Math.cos(this.yaw);
@@ -365,6 +366,7 @@ class PlayerCar {
     }
     this.body.setRotation({x:0,y:Math.sin(this.yaw/2),z:0,w:Math.cos(this.yaw/2)},true);
     this.body.setLinvel({x:correctedX,y:velocity.y,z:correctedZ},true);if(springImpulse>0)this.body.applyImpulse({x:0,y:springImpulse,z:0},true);
+    this.brakeMaterial.emissiveIntensity = input.brake > 0 ? 5.6 : 2.2;
     this.physics.timestep=dt;this.physics.step();const v=this.body.linvel();this.speed=Math.hypot(v.x,v.z);this.sync(dt);
   }
   private sync(dt=0):void{const p=this.body.translation(),q=this.body.rotation();this.model.position.set(p.x,p.y-.55,p.z);this.model.rotation.y=2*Math.atan2(q.y,q.w);
@@ -416,6 +418,13 @@ export class NightlineGame {
   private onReady?: () => void;
   private onCamera?: (mode: number) => void;
   private readonly stars: THREE.Points;
+  private readonly skidMarks: THREE.InstancedMesh;
+  private readonly skidDummy = new THREE.Object3D();
+  private skidIndex = 0;
+  private skidCount = 0;
+  private skidTimer = 0;
+  private debugPanel?: HTMLOutputElement;
+  private debugLast = 0;
   private readonly mobileDevice: boolean;
   private adaptiveScale = 1;
   private frameDurationTotal = 0;
@@ -455,6 +464,20 @@ export class NightlineGame {
     fill.position.set(20, 45, -10);
     this.scene.add(fill);
     this.track = new Track(this.scene, physics);
+    this.skidMarks = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(0.22, 0.014, 1.12),
+      new THREE.MeshBasicMaterial({ color: 0x070b10, transparent: true, opacity: 0.42, depthWrite: false }),
+      220
+    );
+    this.skidMarks.count = 0;
+    this.skidMarks.renderOrder = 2;
+    this.scene.add(this.skidMarks);
+    if (new URLSearchParams(location.search).get("debug") === "1") {
+      this.debugPanel = document.createElement("output");
+      this.debugPanel.setAttribute("aria-label", "NYXVELO performance monitor");
+      this.debugPanel.style.cssText = "position:fixed;left:10px;top:10px;z-index:200;pointer-events:none;padding:9px 11px;border:1px solid rgba(85,217,232,.45);border-radius:5px;background:rgba(7,12,18,.82);color:#e8f2f5;font:700 10px/1.6 ui-monospace,monospace;white-space:pre;backdrop-filter:blur(8px)";
+      (this.canvas.parentElement ?? document.body).append(this.debugPanel);
+    }
     const starCount = this.mobileDevice ? 850 : 1800;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
@@ -679,7 +702,39 @@ export class NightlineGame {
       this.camera.lookAt(0, 0.2, 0);
     }
     this.renderer.render(this.scene, this.camera);
+    this.updateDebugPanel(time, dt);
   };
+
+  private addSkidMarks(): void {
+    if (!this.player) return;
+    const p = this.player.position;
+    const yaw = this.player.heading;
+    const sin = Math.sin(yaw), cos = Math.cos(yaw);
+    for (const side of [-1, 1]) {
+      this.skidDummy.position.set(p.x + side * 0.78 * cos + 1.46 * sin, 0.035, p.z - side * 0.78 * sin + 1.46 * cos);
+      this.skidDummy.rotation.set(0, yaw, 0);
+      this.skidDummy.scale.set(1, 1, 0.9);
+      this.skidDummy.updateMatrix();
+      this.skidMarks.setMatrixAt(this.skidIndex, this.skidDummy.matrix);
+      this.skidIndex = (this.skidIndex + 1) % this.skidMarks.instanceMatrix.count;
+      this.skidCount = Math.min(this.skidMarks.instanceMatrix.count, this.skidCount + 1);
+    }
+    this.skidMarks.count = this.skidCount;
+    this.skidMarks.instanceMatrix.needsUpdate = true;
+  }
+
+  private updateDebugPanel(time: number, dt: number): void {
+    if (!this.debugPanel || time - this.debugLast < 250) return;
+    this.debugLast = time;
+    const render = this.renderer.info.render;
+    this.debugPanel.textContent = [
+      `FPS   ${Math.round(1 / Math.max(dt, 0.001))}`,
+      `FRAME ${(dt * 1000).toFixed(1)} ms`,
+      `DRAW  ${render.calls}`,
+      `TRIS  ${render.triangles.toLocaleString()}`,
+      `TIER  ${this.quality.toUpperCase()} / ${Math.round(this.adaptiveScale * 100)}%`
+    ].join("\n");
+  }
 
   private update(dt: number): void {
     if (!this.player) return;
@@ -695,6 +750,10 @@ export class NightlineGame {
     const offTrack = nearest.distance > ROAD_WIDTH / 2 - 1.15;
     const input = this.countdown > 0 ? { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false } : this.readControls();
     this.player.step(dt, input, offTrack);
+    if (this.player.drifting) {
+      this.skidTimer += dt;
+      if (this.skidTimer >= 0.08) { this.addSkidMarks(); this.skidTimer = 0; }
+    } else this.skidTimer = 0;
     if (this.countdown <= 0 && this.mode !== "free") this.updateLap(nearest.progress);
     this.updateCamera(dt);
     this.emitSnapshot(nearest.progress);
@@ -798,6 +857,7 @@ export class NightlineGame {
     this.canvas.removeEventListener("webglcontextrestored", this.onContextRestored);
     this.stopRace();
     disposeSceneObject(this.scene);
+    this.debugPanel?.remove();
     this.renderer.dispose();
   }
 }

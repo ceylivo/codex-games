@@ -17,7 +17,7 @@ NYXVELO (pronounced **NIKS-veh-loh**) is an independent premium 3D night-circuit
 - Unified keyboard, multi-pointer touch and standard browser gamepad input with a positive-left steering convention.
 - Three camera views, speed/RPM/gear/lap/position/timer/nitro HUD and countdown.
 - Garage, vehicle selection, settings, driver statistics, pause and results.
-- Local Web Audio engine tone and interface effects.
+- Layered local Web Audio engine harmonics, filtered tire-drift noise and interface/gear feedback.
 - Validated LocalStorage player profile and offline cache after first load.
 - Installable PWA metadata and static Cloudflare Pages deployment.
 
@@ -45,6 +45,7 @@ Requirements: Node.js 20.19+ (or 22.12+).
 - Brand and preloader regression checks: npm run verify:brand
 - Steering-direction tests: npm run test:gameplay
 - Game-system contract checks: npm run verify:game
+- Optional live performance monitor: append ?debug=1 to the local URL (FPS, frame time, draw calls, triangles and render tier).
 - Type-check: npm run typecheck
 - Production build: npm run build
 - Preview build: npm run preview

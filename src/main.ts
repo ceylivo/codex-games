@@ -124,9 +124,11 @@ async function boot(): Promise<void> {
     });
 
     if (save.value.settings.masterVolume === 0) audio.setVolume(0);
-    document.addEventListener("keydown", (event) => {
-      if (event.key.toLowerCase() === "c" && !event.repeat) game.toggleCamera();
-    });
+    const cameraShortcut = (event: KeyboardEvent) => {
+      const editing = event.target instanceof HTMLElement && Boolean(event.target.closest("input, textarea, select, [contenteditable='true']"));
+      if (event.key.toLowerCase() === "c" && !event.repeat && !editing) game.toggleCamera();
+    };
+    document.addEventListener("keydown", cameraShortcut);
 
     setLoadingProgress(94, "GRID READY", "FINISHING FINAL CHECKS");
     window.setTimeout(dismissPreloader, 240);
@@ -147,6 +149,7 @@ async function boot(): Promise<void> {
     }
 
     window.addEventListener("beforeunload", () => {
+      document.removeEventListener("keydown", cameraShortcut);
       input.dispose();
       game.dispose();
       audio.dispose();
